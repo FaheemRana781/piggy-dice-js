@@ -1,65 +1,88 @@
-@import url('https://fonts.googleapis.com/css2?family=Nunito&display=swap');
+/* ==========================================================================
+   Pig Game — two-player dice game
+   Two half-panels side by side, dice and controls centred between them.
+   Breakpoints: 900px (tablet), 560px (phone), 380px (small phone).
+   ========================================================================== */
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: inherit;
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&display=swap');
+
+:root {
+  --accent: #c7365f;
+  --panel-radius: 9px;
+  --surface: rgba(255, 255, 255, 0.35);
 }
 
-html {
-  font-size: 62.5%;
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
   box-sizing: border-box;
 }
 
+html {
+  font-size: 62.5%; /* 1rem = 10px */
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
-  font-family: 'Nunito', sans-serif;
+  font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
   font-weight: 400;
-  height: 100vh;
+  min-height: 100vh;
+  min-height: 100dvh;
   color: #333;
   background-image: linear-gradient(to top left, #753682 0%, #bf2e34 100%);
+  background-attachment: fixed;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 2rem;
 }
 
-/* LAYOUT */
+/* ------------------------------------------------------------------ LAYOUT */
 main {
   position: relative;
   width: 100rem;
+  max-width: 100%;
   height: 60rem;
-  background-color: rgba(255, 255, 255, 0.35);
+  max-height: calc(100dvh - 4rem);
+  background-color: var(--surface);
   backdrop-filter: blur(200px);
-  filter: blur();
   box-shadow: 0 3rem 5rem rgba(0, 0, 0, 0.25);
-  border-radius: 9px;
+  border-radius: var(--panel-radius);
   overflow: hidden;
   display: flex;
 }
 
 .player {
   flex: 50%;
-  padding: 9rem;
+  min-width: 0; /* lets long names shrink instead of overflowing */
+  padding: 9rem 3rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   transition: all 0.75s;
 }
 
-/* ELEMENTS */
+/* ---------------------------------------------------------------- ELEMENTS */
 .name {
-  position: relative;
   font-size: 4rem;
   text-transform: uppercase;
   letter-spacing: 1px;
   word-spacing: 2px;
   font-weight: 300;
   margin-bottom: 1rem;
+  text-align: center;
+  max-width: 100%;
+  overflow-wrap: break-word;
 }
 
 .score {
-  font-size: 8rem;
+  font-size: clamp(4rem, 7vw, 8rem);
+  line-height: 1;
   font-weight: 300;
-  color: #c7365f;
+  color: var(--accent);
   margin-bottom: auto;
 }
 
@@ -72,18 +95,19 @@ main {
 .player--active .score {
   font-weight: 400;
 }
-
 .player--active .current {
   opacity: 1;
 }
 
 .current {
-  background-color: #c7365f;
+  background-color: var(--accent);
   opacity: 0.8;
-  border-radius: 9px;
+  border-radius: var(--panel-radius);
   color: #fff;
   width: 65%;
-  padding: 2rem;
+  min-width: 12rem;
+  max-width: 22rem;
+  padding: 2rem 1rem;
   text-align: center;
   transition: all 0.75s;
 }
@@ -99,73 +123,283 @@ main {
   font-size: 3.5rem;
 }
 
-/* ABSOLUTE POSITIONED ELEMENTS */
-.btn {
+/* -------------------------------------------------------- CONTROLS + DICE */
+/* The centre column stacks the dice, the two action buttons and the new-game
+   button in normal flow. Nothing is absolutely positioned over anything else,
+   so no element can steal another's clicks. */
+.controls {
   position: absolute;
+  top: 50%;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.6rem;
+  z-index: 2;
+}
+
+/* The dice is the first element inside .controls. */
+.controls .dice {
+  position: static;
+  transform: none;
+  margin-bottom: 1.4rem;
+}
+
+.btn {
+  pointer-events: auto;
   color: #444;
-  background: none;
-  border: none;
   font-family: inherit;
   font-size: 1.8rem;
   text-transform: uppercase;
   cursor: pointer;
   font-weight: 400;
-  transition: all 0.2s;
-
-  background-color: white;
-  background-color: rgba(255, 255, 255, 0.6);
+  transition: background-color 0.2s, transform 0.1s, box-shadow 0.2s;
+  background-color: rgba(255, 255, 255, 0.75);
   backdrop-filter: blur(10px);
-
+  border: none;
   padding: 0.7rem 2.5rem;
   border-radius: 50rem;
-  box-shadow: 0 1.75rem 3.5rem rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1.2rem 3rem rgba(0, 0, 0, 0.12);
+  white-space: nowrap;
 }
 
-.btn::first-letter {
-  font-size: 2.4rem;
-  display: inline-block;
-  margin-right: 0.7rem;
-}
-
-.btn--new {
-  top: 4rem;
-}
-.btn--roll {
-  top: 39.3rem;
-}
-.btn--hold {
-  top: 46.1rem;
+.btn:hover {
+  background-color: #fff;
 }
 
 .btn:active {
-  transform: translate(-50%, 3px);
-  box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.15);
+  transform: translateY(3px);
+  box-shadow: 0 0.6rem 1.4rem rgba(0, 0, 0, 0.15);
 }
 
-.btn:focus {
-  outline: none;
+.btn:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+/* New game sits at the top of the centre column, above the dice. */
+.btn--new {
+  order: -2;
+  margin-bottom: 2.6rem;
 }
 
 .dice {
-  position: absolute;
-  left: 50%;
-  top: 16.5rem;
-  transform: translateX(-50%);
+  width: 10rem;
   height: 10rem;
+  object-fit: contain;
   box-shadow: 0 2rem 5rem rgba(0, 0, 0, 0.2);
+  border-radius: 12px;
+  background: #fff;
 }
 
+.hidden {
+  display: none !important;
+}
+
+/* Keyboard hint under the buttons. */
+.hint {
+  position: absolute;
+  bottom: 1.8rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.2rem;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+kbd {
+  font-family: inherit;
+  font-size: 1.1rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #fff;
+}
+
+/* ---------------------------------------------------------------- WINNER */
 .player--winner {
   background-color: #2f2f2f;
 }
 
 .player--winner .name {
   font-weight: 700;
-  color: #c7365f;
+  color: var(--accent);
 }
 
-.hidden {
-  display: none;
+.player--winner .current {
+  opacity: 0; /* the turn total is meaningless once the game ends */
+}
+
+/* ----------------------------------------------------------- ACCESSIBILITY */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* =====================================================================
+   TABLET — 9rem side padding is too generous below 900px.
+   ===================================================================== */
+@media (max-width: 900px) {
+  .player {
+    padding: 7rem 2rem;
+  }
+  .name {
+    font-size: 3rem;
+  }
+  .current {
+    width: 85%;
+  }
+}
+
+/* =====================================================================
+   PHONE — stack the panels vertically and drop every absolute position so
+   nothing can overlap.
+   ===================================================================== */
+@media (max-width: 560px) {
+  html {
+    font-size: 56.25%; /* 1rem = 9px */
+  }
+
+  body {
+    padding: 1rem;
+    align-items: flex-start;
+  }
+
+  main {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    max-height: none;
+    width: 100%;
+    border-radius: 12px;
+    padding-bottom: 0.5rem;
+  }
+
+  .player {
+    flex: 0 0 auto;
+    padding: 1.8rem 1.5rem;
+  }
+
+  .name {
+    font-size: 2.4rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .score {
+    font-size: 5rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .current {
+    width: 100%;
+    max-width: none;
+    padding: 0.9rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.2rem;
+  }
+
+  .current-label {
+    margin-bottom: 0;
+  }
+
+  .current-score {
+    font-size: 2.6rem;
+    line-height: 1;
+  }
+
+  /* Back into normal flow; order puts new-game + dice at the top. */
+  .btn--new,
+  .controls,
+  .hint {
+    position: static;
+    transform: none;
+  }
+
+  .btn--new {
+    order: -3;
+    margin: 1.2rem auto 0.8rem;
+  }
+
+  .controls {
+    order: 1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.8rem;
+    width: 100%;
+    padding: 1.4rem 1.5rem 0;
+  }
+
+  /* New game gets its own row above the dice. */
+  .btn--new {
+    order: -3;
+    flex: 1 1 100%;
+    margin: 0 0 0.2rem;
+  }
+
+  /* The dice gets its own row, so it never sits between two buttons. */
+  .controls .dice {
+    order: -2;
+    flex: 1 1 100%;
+    width: 7rem;
+    height: 7rem;
+    margin: 0.4rem auto 0.6rem;
+  }
+
+  /* The two action buttons share the last row. */
+  .btn--roll,
+  .btn--hold {
+    flex: 1 1 calc(50% - 0.4rem);
+  }
+
+  .btn {
+    font-size: 1.5rem;
+    padding: 0.8rem 1.6rem;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .hint {
+    order: 2;
+    margin: 1rem auto 1.4rem;
+    font-size: 1.1rem;
+    color: rgba(255, 255, 255, 0.7);
+  }
+}
+
+/* Small phones: tighten spacing so both action buttons share one row. */
+@media (max-width: 380px) {
+  html {
+    font-size: 50%;
+  }
+  .btn {
+    font-size: 1.5rem;
+    padding: 0.7rem 1.1rem;
+  }
+  .score {
+    font-size: 4.2rem;
+  }
 }
